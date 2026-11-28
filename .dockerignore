@@ -1,0 +1,16 @@
+.venv
+.git
+.dvc
+.github
+**/__pycache__
+**/*.egg-info
+tests
+examples
+data
+incoming
+models
+reports
+runtime
+mlflow.db*
+mlartifacts
+mlruns

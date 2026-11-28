@@ -1,0 +1,17 @@
+seed: 42
+split:
+  validation: 0.2
+  test: 0.2
+train:
+  c_values: [0.1, 1.0, 10.0]
+  forest_trees: 200
+  cv_folds: 4
+  scale_logistic: true
+quality:
+  min_validation_f1: 0.85
+  min_gain: 0.10
+monitor:
+  min_batch_size: 20
+  mean_shift: 0.50
+  missing_rate: 0.20
+  min_labeled_f1: 0.85

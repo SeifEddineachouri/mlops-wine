@@ -1,0 +1,39 @@
+stages:
+  prepare:
+    cmd: python -m wine_mlops.cli prepare
+    deps:
+      - data/raw/wine.csv
+      - src/wine_mlops/common.py
+      - src/wine_mlops/data.py
+    params:
+      - params.yaml:
+          - seed
+          - split
+    outs:
+      - data/processed
+      - reports/data_audit.csv
+      - reports/data_manifest.json
+  train:
+    cmd: python -m wine_mlops.cli train
+    deps:
+      - data/raw/wine.csv
+      - data/extra/labeled.csv
+      - data/processed/train.csv
+      - data/processed/validation.csv
+      - reports/data_manifest.json
+      - requirements.txt
+      - src/wine_mlops/common.py
+      - src/wine_mlops/data.py
+      - src/wine_mlops/train.py
+      - src/wine_mlops/metrics.py
+    params:
+      - params.yaml:
+          - seed
+          - train
+          - quality
+          - monitor
+    outs:
+      - models/candidate
+    metrics:
+      - reports/validation_metrics.json:
+          cache: false

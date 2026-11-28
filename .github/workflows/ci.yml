@@ -1,0 +1,35 @@
+name: Contrôles MLOps Wine
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Installer
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install --no-deps -e .
+          python -m pip check
+      - name: Tester le projet
+        run: python -m pytest -q
+      - name: Préparer le dataset et vérifier la promotion
+        run: |
+          python -m wine_mlops.cli ingest
+          python -m wine_mlops.cli prepare
+          python -m wine_mlops.cli train
+          python -m wine_mlops.cli promote --version ci
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidat-et-rapports
+          path: |
+            reports/
+            models/candidate/

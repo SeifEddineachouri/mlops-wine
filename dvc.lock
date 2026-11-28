@@ -1,0 +1,109 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m wine_mlops.cli prepare
+    deps:
+    - path: data/raw/wine.csv
+      hash: md5
+      md5: 6ea06c67aba8fd3b8e7295ed29ef4171
+      size: 13873
+    - path: src/wine_mlops/common.py
+      hash: md5
+      md5: fd489edaf8e544f5ead8231e478f7213
+      size: 2388
+    - path: src/wine_mlops/data.py
+      hash: md5
+      md5: 7f9eb2d3b8df695e6bac845c1bff3cf3
+      size: 7002
+    params:
+      params.yaml:
+        seed: 42
+        split:
+          validation: 0.2
+          test: 0.2
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: db2cc917851244417db2b1fc0d54dcc2.dir
+      size: 17081
+      nfiles: 4
+    - path: reports/data_audit.csv
+      hash: md5
+      md5: c5333a3c71c256e14c1063bcb359ba72
+      size: 501
+    - path: reports/data_manifest.json
+      hash: md5
+      md5: 76bbed90e2c9307fb0d5a7f01e5c48be
+      size: 1018
+  train:
+    cmd: python -m wine_mlops.cli train
+    deps:
+    - path: data/extra/labeled.csv
+      hash: md5
+      md5: dbd6b5c168a25284a4a2ebea8081fc30
+      size: 187
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 9679eb0b4ed062a6adbefb8cd3c43e8c
+      size: 8338
+    - path: data/processed/validation.csv
+      hash: md5
+      md5: bcaeaa7dfbf1ddfe3ca3a97c9ef8dba9
+      size: 2960
+    - path: data/raw/wine.csv
+      hash: md5
+      md5: 6ea06c67aba8fd3b8e7295ed29ef4171
+      size: 13873
+    - path: reports/data_manifest.json
+      hash: md5
+      md5: 76bbed90e2c9307fb0d5a7f01e5c48be
+      size: 1018
+    - path: requirements.txt
+      hash: md5
+      md5: 3c18727577da393ac8faa1559ed0ce89
+      size: 197
+    - path: src/wine_mlops/common.py
+      hash: md5
+      md5: fd489edaf8e544f5ead8231e478f7213
+      size: 2388
+    - path: src/wine_mlops/data.py
+      hash: md5
+      md5: 7f9eb2d3b8df695e6bac845c1bff3cf3
+      size: 7002
+    - path: src/wine_mlops/metrics.py
+      hash: md5
+      md5: 7cde90a3505bca1ffa62cfe0129e7188
+      size: 558
+    - path: src/wine_mlops/train.py
+      hash: md5
+      md5: a57ea99345ed00a74c256ffa07df83a2
+      size: 9948
+    params:
+      params.yaml:
+        monitor:
+          min_batch_size: 20
+          mean_shift: 0.5
+          missing_rate: 0.2
+          min_labeled_f1: 0.85
+        quality:
+          min_validation_f1: 0.85
+          min_gain: 0.1
+        seed: 42
+        train:
+          c_values:
+          - 0.1
+          - 1.0
+          - 10.0
+          forest_trees: 200
+          cv_folds: 4
+          scale_logistic: true
+    outs:
+    - path: models/candidate
+      hash: md5
+      md5: 7518964057d90fcb520ae76a958a566d.dir
+      size: 9792
+      nfiles: 4
+    - path: reports/validation_metrics.json
+      hash: md5
+      md5: c91f224efc2ab9306e2c7f8bc626939c
+      size: 3640
